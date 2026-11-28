@@ -33,6 +33,8 @@ public class WarmachineDbContext : DbContext
     public DbSet<Feat> Feats => Set<Feat>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<CampaignScenario> CampaignScenarios => Set<CampaignScenario>();
+    public DbSet<CampaignProgress> CampaignProgresses => Set<CampaignProgress>();
+    public DbSet<CampaignResult> CampaignResults => Set<CampaignResult>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

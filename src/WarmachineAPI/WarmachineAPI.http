@@ -455,3 +455,56 @@ Accept: application/json
 DELETE {{WarmachineAPI_HostAddress}}/api/campaign-scenarios/00000000-0000-0000-0000-000000000000
 
 ###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaigns/00000000-0000-0000-0000-000000000000/progress
+Accept: application/json
+
+###
+
+POST {{WarmachineAPI_HostAddress}}/api/campaigns/00000000-0000-0000-0000-000000000000/progress
+Content-Type: application/json
+
+{
+  "armyId": "00000000-0000-0000-0000-000000000000"
+}
+
+###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaign-progress/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+
+POST {{WarmachineAPI_HostAddress}}/api/campaign-progress/00000000-0000-0000-0000-000000000000/advance
+Content-Type: application/json
+
+{
+  "won": true
+}
+
+###
+
+DELETE {{WarmachineAPI_HostAddress}}/api/campaign-progress/00000000-0000-0000-0000-000000000000
+
+###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaign-progress/00000000-0000-0000-0000-000000000000/results
+Accept: application/json
+
+###
+
+POST {{WarmachineAPI_HostAddress}}/api/campaign-progress/00000000-0000-0000-0000-000000000000/results
+Content-Type: application/json
+
+{
+  "campaignScenarioId": "00000000-0000-0000-0000-000000000000",
+  "gameSessionId": null,
+  "won": true
+}
+
+###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaign-results/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###

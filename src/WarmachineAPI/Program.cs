@@ -49,6 +49,8 @@ builder.Services.AddScoped<IRepository<UnitAttachment>, EfRepository<UnitAttachm
 builder.Services.AddScoped<IRepository<Feat>, EfRepository<Feat>>();
 builder.Services.AddScoped<IRepository<Campaign>, EfRepository<Campaign>>();
 builder.Services.AddScoped<IRepository<CampaignScenario>, EfRepository<CampaignScenario>>();
+builder.Services.AddScoped<IRepository<CampaignProgress>, EfRepository<CampaignProgress>>();
+builder.Services.AddScoped<IRepository<CampaignResult>, EfRepository<CampaignResult>>();
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<WarmachineDbContext>();

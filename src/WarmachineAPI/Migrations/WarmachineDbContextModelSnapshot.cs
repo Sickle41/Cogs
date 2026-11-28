@@ -149,6 +149,64 @@ namespace WarmachineAPI.Migrations
                     b.ToTable("Campaigns");
                 });
 
+            modelBuilder.Entity("WarmachineAPI.Models.CampaignProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ArmyId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CurrentSequenceOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Losses")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Wins")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CampaignProgresses");
+                });
+
+            modelBuilder.Entity("WarmachineAPI.Models.CampaignResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CampaignProgressId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CampaignScenarioId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("GameSessionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PlayedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Won")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CampaignResults");
+                });
+
             modelBuilder.Entity("WarmachineAPI.Models.CampaignScenario", b =>
                 {
                     b.Property<Guid>("Id")
