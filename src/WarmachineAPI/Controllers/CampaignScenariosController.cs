@@ -16,17 +16,20 @@ public class CampaignScenariosController : ControllerBase
     private readonly IRepository<Campaign> _campaigns;
     private readonly IRepository<Scenario> _scenarios;
     private readonly IRepository<Map> _maps;
+    private readonly IRepository<CampaignResult> _campaignResults;
 
     public CampaignScenariosController(
         IRepository<CampaignScenario> campaignScenarios,
         IRepository<Campaign> campaigns,
         IRepository<Scenario> scenarios,
-        IRepository<Map> maps)
+        IRepository<Map> maps,
+        IRepository<CampaignResult> campaignResults)
     {
         _campaignScenarios = campaignScenarios;
         _campaigns = campaigns;
         _scenarios = scenarios;
         _maps = maps;
+        _campaignResults = campaignResults;
     }
 
     /// <summary>Lists a campaign's missions, ordered by sequence.</summary>
@@ -97,10 +100,18 @@ public class CampaignScenariosController : ControllerBase
         return _campaignScenarios.Update(id, campaignScenario) ? NoContent() : NotFound();
     }
 
-    /// <summary>Removes a mission from a campaign's sequence.</summary>
+    /// <summary>
+    /// Removes a mission from a campaign's sequence. Fails with 409 Conflict if any campaign result
+    /// still references it.
+    /// </summary>
     [HttpDelete("api/campaign-scenarios/{id:guid}")]
     public IActionResult Delete(Guid id)
     {
+        if (_campaignResults.GetAll().Any(r => r.CampaignScenarioId == id))
+        {
+            return this.ProblemConflict($"Campaign scenario '{id}' still has results referencing it.");
+        }
+
         return _campaignScenarios.Delete(id) ? NoContent() : NotFound();
     }
 }

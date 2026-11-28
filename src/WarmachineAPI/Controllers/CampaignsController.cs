@@ -10,11 +10,16 @@ public class CampaignsController : ControllerBase
 {
     private readonly IRepository<Campaign> _campaigns;
     private readonly IRepository<CampaignScenario> _campaignScenarios;
+    private readonly IRepository<CampaignProgress> _campaignProgress;
 
-    public CampaignsController(IRepository<Campaign> campaigns, IRepository<CampaignScenario> campaignScenarios)
+    public CampaignsController(
+        IRepository<Campaign> campaigns,
+        IRepository<CampaignScenario> campaignScenarios,
+        IRepository<CampaignProgress> campaignProgress)
     {
         _campaigns = campaigns;
         _campaignScenarios = campaignScenarios;
+        _campaignProgress = campaignProgress;
     }
 
     [HttpGet]
@@ -44,8 +49,8 @@ public class CampaignsController : ControllerBase
     }
 
     /// <summary>
-    /// Deletes a campaign. Fails with 409 Conflict if any campaign scenarios (or, once progress
-    /// tracking exists, campaign progress records) still reference it.
+    /// Deletes a campaign. Fails with 409 Conflict if any campaign scenarios or campaign progress
+    /// records still reference it.
     /// </summary>
     [HttpDelete("{id:guid}")]
     public IActionResult Delete(Guid id)
@@ -53,6 +58,11 @@ public class CampaignsController : ControllerBase
         if (_campaignScenarios.GetAll().Any(s => s.CampaignId == id))
         {
             return this.ProblemConflict($"Campaign '{id}' still has scenarios referencing it.");
+        }
+
+        if (_campaignProgress.GetAll().Any(p => p.CampaignId == id))
+        {
+            return this.ProblemConflict($"Campaign '{id}' still has progress records referencing it.");
         }
 
         return _campaigns.Delete(id) ? NoContent() : NotFound();
