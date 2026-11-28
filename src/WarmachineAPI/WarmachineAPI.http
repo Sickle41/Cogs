@@ -394,3 +394,64 @@ GET {{WarmachineAPI_HostAddress}}/api/sessions/00000000-0000-0000-0000-000000000
 Accept: application/json
 
 ###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaigns
+Accept: application/json
+
+###
+
+POST {{WarmachineAPI_HostAddress}}/api/campaigns
+Content-Type: application/json
+
+{
+  "name": "The Fall of Caspia",
+  "description": "A Cygnaran campaign."
+}
+
+###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaigns/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+
+PUT {{WarmachineAPI_HostAddress}}/api/campaigns/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "name": "The Fall of Caspia",
+  "description": "Updated description."
+}
+
+###
+
+DELETE {{WarmachineAPI_HostAddress}}/api/campaigns/00000000-0000-0000-0000-000000000000
+
+###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaigns/00000000-0000-0000-0000-000000000000/scenarios
+Accept: application/json
+
+###
+
+POST {{WarmachineAPI_HostAddress}}/api/campaigns/00000000-0000-0000-0000-000000000000/scenarios
+Content-Type: application/json
+
+{
+  "scenarioId": "00000000-0000-0000-0000-000000000000",
+  "mapId": "00000000-0000-0000-0000-000000000000",
+  "sequenceOrder": 1,
+  "missionName": "Mission 1: The Opening Gambit"
+}
+
+###
+
+GET {{WarmachineAPI_HostAddress}}/api/campaign-scenarios/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+
+DELETE {{WarmachineAPI_HostAddress}}/api/campaign-scenarios/00000000-0000-0000-0000-000000000000
+
+###
