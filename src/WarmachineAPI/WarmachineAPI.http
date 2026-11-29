@@ -305,6 +305,15 @@ Content-Type: application/json
 
 ###
 
+PATCH {{WarmachineAPI_HostAddress}}/api/participants/00000000-0000-0000-0000-000000000000/ai-control
+Content-Type: application/json
+
+{
+  "isAiControlled": true
+}
+
+###
+
 POST {{WarmachineAPI_HostAddress}}/api/sessions/00000000-0000-0000-0000-000000000000/models
 Content-Type: application/json
 
