@@ -9,6 +9,11 @@ public class ScoreUpdate
     public int Points { get; set; }
 }
 
+public class AiControlUpdate
+{
+    public bool IsAiControlled { get; set; }
+}
+
 [ApiController]
 public class GameParticipantsController : ControllerBase
 {
@@ -78,6 +83,20 @@ public class GameParticipantsController : ControllerBase
         }
 
         participant.VictoryPoints += update.Points;
+        _participants.Update(id, participant);
+        return NoContent();
+    }
+
+    [HttpPatch("api/participants/{id:guid}/ai-control")]
+    public IActionResult SetAiControlled(Guid id, AiControlUpdate update)
+    {
+        var participant = _participants.GetById(id);
+        if (participant is null)
+        {
+            return NotFound();
+        }
+
+        participant.IsAiControlled = update.IsAiControlled;
         _participants.Update(id, participant);
         return NoContent();
     }

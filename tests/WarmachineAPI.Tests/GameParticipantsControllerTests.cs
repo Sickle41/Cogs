@@ -110,4 +110,46 @@ public class GameParticipantsControllerTests : IClassFixture<WarmachineApiFactor
         var response = await _client.PostAsJsonAsync($"/api/participants/{Guid.NewGuid()}/score", new ScoreUpdate { Points = 1 }, TestJson.Options);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Create_WithIsAiControlled_PersistsFlag()
+    {
+        var map = await CreateMapAsync("Participant AI Board");
+        var session = await CreateSessionAsync(map.Id);
+        var faction = await CreateFactionAsync("Cygnar-AI");
+        var army = await CreateArmyAsync(faction.Id, "Stryker's AI Command");
+
+        var participant = new GameParticipant { ArmyId = army.Id, TurnOrder = 1, IsAiControlled = true };
+        var response = await _client.PostAsJsonAsync($"/api/sessions/{session.Id}/participants", participant, TestJson.Options);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<GameParticipant>(TestJson.Options);
+        Assert.True(created!.IsAiControlled);
+    }
+
+    [Fact]
+    public async Task SetAiControlled_UpdatesFlag()
+    {
+        var map = await CreateMapAsync("Participant AI Toggle Board");
+        var session = await CreateSessionAsync(map.Id);
+        var faction = await CreateFactionAsync("Khador-AI");
+        var army = await CreateArmyAsync(faction.Id, "Winter's AI Wrath");
+
+        var createResponse = await _client.PostAsJsonAsync($"/api/sessions/{session.Id}/participants", new GameParticipant { ArmyId = army.Id, TurnOrder = 1 }, TestJson.Options);
+        var created = await createResponse.Content.ReadFromJsonAsync<GameParticipant>(TestJson.Options);
+        Assert.False(created!.IsAiControlled);
+
+        var patchResponse = await _client.PatchAsJsonAsync($"/api/participants/{created.Id}/ai-control", new AiControlUpdate { IsAiControlled = true }, TestJson.Options);
+        Assert.Equal(HttpStatusCode.NoContent, patchResponse.StatusCode);
+
+        var fetched = await (await _client.GetAsync($"/api/participants/{created.Id}")).Content.ReadFromJsonAsync<GameParticipant>(TestJson.Options);
+        Assert.True(fetched!.IsAiControlled);
+    }
+
+    [Fact]
+    public async Task SetAiControlled_NonExistentParticipant_ReturnsNotFound()
+    {
+        var response = await _client.PatchAsJsonAsync($"/api/participants/{Guid.NewGuid()}/ai-control", new AiControlUpdate { IsAiControlled = true }, TestJson.Options);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

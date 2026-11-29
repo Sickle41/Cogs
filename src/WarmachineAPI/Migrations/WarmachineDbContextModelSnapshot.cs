@@ -382,6 +382,9 @@ namespace WarmachineAPI.Migrations
                     b.Property<Guid>("GameSessionId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsAiControlled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("TurnOrder")
                         .HasColumnType("INTEGER");
 
