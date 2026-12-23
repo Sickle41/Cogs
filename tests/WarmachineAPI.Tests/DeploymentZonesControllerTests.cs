@@ -47,6 +47,21 @@ public class DeploymentZonesControllerTests : IClassFixture<WarmachineApiFactory
     }
 
     [Fact]
+    public async Task Create_ThenGet_RoundTripsPlayerSlot()
+    {
+        var map = await CreateMapAsync("Deployment Slot Board");
+        var zone = new DeploymentZone { Name = "Player 2", Width = 100, Height = 200, PlayerSlot = 1 };
+
+        var createResponse = await _client.PostAsJsonAsync($"/api/maps/{map.Id}/deployment-zones", zone, TestJson.Options);
+        var created = await createResponse.Content.ReadFromJsonAsync<DeploymentZone>(TestJson.Options);
+        Assert.Equal(1, created!.PlayerSlot);
+
+        var getResponse = await _client.GetAsync($"/api/deployment-zones/{created.Id}");
+        var fetched = await getResponse.Content.ReadFromJsonAsync<DeploymentZone>(TestJson.Options);
+        Assert.Equal(1, fetched!.PlayerSlot);
+    }
+
+    [Fact]
     public async Task GetForMap_OnlyReturnsThatMapsZones()
     {
         var mapA = await CreateMapAsync("Deployment Map A");

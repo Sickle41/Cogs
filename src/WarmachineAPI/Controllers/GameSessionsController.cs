@@ -104,6 +104,25 @@ public class GameSessionsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id:guid}/start")]
+    public IActionResult Start(Guid id)
+    {
+        var session = _sessions.GetById(id);
+        if (session is null)
+        {
+            return this.ProblemNotFound($"Session '{id}' does not exist.");
+        }
+
+        if (session.Status != SessionStatus.Setup)
+        {
+            return this.ProblemBadRequest("Session is not in Setup.");
+        }
+
+        session.Status = SessionStatus.InProgress;
+        _sessions.Update(id, session);
+        return NoContent();
+    }
+
     [HttpPost("{id:guid}/reset-activations")]
     public IActionResult ResetActivations(Guid id)
     {
