@@ -314,6 +314,9 @@ namespace WarmachineAPI.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("PlayerSlot")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("Width")
                         .HasColumnType("REAL");
 

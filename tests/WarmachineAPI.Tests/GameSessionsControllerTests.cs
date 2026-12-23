@@ -167,4 +167,40 @@ public class GameSessionsControllerTests : IClassFixture<WarmachineApiFactory>
         var response = await _client.DeleteAsync($"/api/sessions/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Start_TransitionsSetupToInProgress()
+    {
+        var map = await CreateMapAsync("Session Start Board");
+        var createResponse = await _client.PostAsJsonAsync("/api/sessions", new GameSession { MapId = map.Id }, TestJson.Options);
+        var created = (await createResponse.Content.ReadFromJsonAsync<GameSession>(TestJson.Options))!;
+        Assert.Equal(SessionStatus.Setup, created.Status);
+
+        var startResponse = await _client.PostAsync($"/api/sessions/{created.Id}/start", null);
+        Assert.Equal(HttpStatusCode.NoContent, startResponse.StatusCode);
+
+        var getResponse = await _client.GetAsync($"/api/sessions/{created.Id}");
+        var fetched = await getResponse.Content.ReadFromJsonAsync<GameSession>(TestJson.Options);
+        Assert.Equal(SessionStatus.InProgress, fetched!.Status);
+    }
+
+    [Fact]
+    public async Task Start_WhenAlreadyInProgress_ReturnsBadRequest()
+    {
+        var map = await CreateMapAsync("Session Start Twice Board");
+        var createResponse = await _client.PostAsJsonAsync("/api/sessions", new GameSession { MapId = map.Id }, TestJson.Options);
+        var created = (await createResponse.Content.ReadFromJsonAsync<GameSession>(TestJson.Options))!;
+
+        await _client.PostAsync($"/api/sessions/{created.Id}/start", null);
+        var secondStartResponse = await _client.PostAsync($"/api/sessions/{created.Id}/start", null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, secondStartResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Start_UnknownSession_ReturnsNotFound()
+    {
+        var response = await _client.PostAsync($"/api/sessions/{Guid.NewGuid()}/start", null);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
