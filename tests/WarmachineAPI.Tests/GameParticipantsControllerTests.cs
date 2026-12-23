@@ -68,6 +68,24 @@ public class GameParticipantsControllerTests : IClassFixture<WarmachineApiFactor
     }
 
     [Fact]
+    public async Task Create_ThenGet_RoundTripsPlayerNumber()
+    {
+        var map = await CreateMapAsync("Participant Player Number Board");
+        var session = await CreateSessionAsync(map.Id);
+        var faction = await CreateFactionAsync("Cygnar-PlayerNumber");
+        var army = await CreateArmyAsync(faction.Id, "Stryker's Command 2");
+
+        var participant = new GameParticipant { ArmyId = army.Id, TurnOrder = 1, PlayerNumber = 2 };
+        var createResponse = await _client.PostAsJsonAsync($"/api/sessions/{session.Id}/participants", participant, TestJson.Options);
+        var created = await createResponse.Content.ReadFromJsonAsync<GameParticipant>(TestJson.Options);
+        Assert.Equal(2, created!.PlayerNumber);
+
+        var getResponse = await _client.GetAsync($"/api/participants/{created.Id}");
+        var fetched = await getResponse.Content.ReadFromJsonAsync<GameParticipant>(TestJson.Options);
+        Assert.Equal(2, fetched!.PlayerNumber);
+    }
+
+    [Fact]
     public async Task Delete_ThenGetById_ReturnsNotFound()
     {
         var map = await CreateMapAsync("Participant Delete Board");
