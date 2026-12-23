@@ -12,17 +12,23 @@ public class GameSessionsController : ControllerBase
     private readonly IRepository<Map> _maps;
     private readonly IRepository<Scenario> _scenarios;
     private readonly IRepository<ModelInstance> _models;
+    private readonly IRepository<GameParticipant> _participants;
+    private readonly IRepository<CombatLogEntry> _logEntries;
 
     public GameSessionsController(
         IRepository<GameSession> sessions,
         IRepository<Map> maps,
         IRepository<Scenario> scenarios,
-        IRepository<ModelInstance> models)
+        IRepository<ModelInstance> models,
+        IRepository<GameParticipant> participants,
+        IRepository<CombatLogEntry> logEntries)
     {
         _sessions = sessions;
         _maps = maps;
         _scenarios = scenarios;
         _models = models;
+        _participants = participants;
+        _logEntries = logEntries;
     }
 
     [HttpGet]
@@ -74,7 +80,28 @@ public class GameSessionsController : ControllerBase
     [HttpDelete("{id:guid}")]
     public IActionResult Delete(Guid id)
     {
-        return _sessions.Delete(id) ? NoContent() : NotFound();
+        if (_sessions.GetById(id) is null)
+        {
+            return NotFound();
+        }
+
+        foreach (var logEntry in _logEntries.GetAll().Where(l => l.GameSessionId == id))
+        {
+            _logEntries.Delete(logEntry.Id);
+        }
+
+        foreach (var model in _models.GetAll().Where(m => m.GameSessionId == id))
+        {
+            _models.Delete(model.Id);
+        }
+
+        foreach (var participant in _participants.GetAll().Where(p => p.GameSessionId == id))
+        {
+            _participants.Delete(participant.Id);
+        }
+
+        _sessions.Delete(id);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/reset-activations")]
