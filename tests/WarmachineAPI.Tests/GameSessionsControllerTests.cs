@@ -25,6 +25,15 @@ public class GameSessionsControllerTests : IClassFixture<WarmachineApiFactory>
         return (await response.Content.ReadFromJsonAsync<Scenario>(TestJson.Options))!;
     }
 
+    private async Task<Army> CreateArmyAsync(string name)
+    {
+        var factionResponse = await _client.PostAsJsonAsync("/api/factions", new Faction { Name = name }, TestJson.Options);
+        var faction = (await factionResponse.Content.ReadFromJsonAsync<Faction>(TestJson.Options))!;
+
+        var armyResponse = await _client.PostAsJsonAsync("/api/armies", new Army { Name = name, FactionId = faction.Id }, TestJson.Options);
+        return (await armyResponse.Content.ReadFromJsonAsync<Army>(TestJson.Options))!;
+    }
+
     [Fact]
     public async Task Create_WithInvalidMap_ReturnsBadRequest()
     {
@@ -122,5 +131,40 @@ public class GameSessionsControllerTests : IClassFixture<WarmachineApiFactory>
 
         Assert.Equal(created.CreatedAt, fetched!.CreatedAt);
         Assert.True(fetched.UpdatedAt > fetched.CreatedAt);
+    }
+
+    [Fact]
+    public async Task Delete_RemovesSession_AndCascadesParticipantsModelsAndLogEntries()
+    {
+        var map = await CreateMapAsync("Session Delete Board");
+        var createResponse = await _client.PostAsJsonAsync("/api/sessions", new GameSession { MapId = map.Id }, TestJson.Options);
+        var created = (await createResponse.Content.ReadFromJsonAsync<GameSession>(TestJson.Options))!;
+
+        var army = await CreateArmyAsync("Session Delete Army");
+        var participantResponse = await _client.PostAsJsonAsync(
+            $"/api/sessions/{created.Id}/participants", new GameParticipant { GameSessionId = created.Id, ArmyId = army.Id }, TestJson.Options);
+        var participant = (await participantResponse.Content.ReadFromJsonAsync<GameParticipant>(TestJson.Options))!;
+
+        var logResponse = await _client.PostAsJsonAsync(
+            $"/api/sessions/{created.Id}/log",
+            new CombatLogEntry { GameSessionId = created.Id, Round = 1, EventType = CombatLogEventType.Movement, Description = "test" },
+            TestJson.Options);
+        var logEntry = (await logResponse.Content.ReadFromJsonAsync<CombatLogEntry>(TestJson.Options))!;
+
+        var deleteResponse = await _client.DeleteAsync($"/api/sessions/{created.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"/api/sessions/{created.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"/api/participants/{participant.Id}")).StatusCode);
+
+        var remainingLogResponse = await _client.GetAsync($"/api/sessions/{created.Id}/log");
+        Assert.Equal(HttpStatusCode.NotFound, remainingLogResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_UnknownSession_ReturnsNotFound()
+    {
+        var response = await _client.DeleteAsync($"/api/sessions/{Guid.NewGuid()}");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }
